@@ -1,0 +1,41 @@
+name: hapifyMe API Automation
+
+# Declanșator: push / Pull Request pe 'main' sau rulare manuală
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:          # Buton „Run workflow” în tab-ul Actions
+
+jobs:
+  test-api:
+    runs-on: ubuntu-latest    # Mașină virtuală Linux oferită de GitHub
+
+    steps:
+      # 1. Descărcăm codul din repository
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      # 2. Configurăm Java 21 + cache pentru dependențele Maven
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      # 3. Rulăm testele (credențialele vin din GitHub Secrets – vezi 2.4)
+      - name: Run Tests with Maven
+        run: mvn -B clean test --file pom.xml
+  Pagina | 16
+env:
+HAPIFY_USER: ${{ secrets.HAPIFY_USER }}
+HAPIFY_PASS: ${{ secrets.HAPIFY_PASS }}
+# 4. Salvăm rapoartele surefire ca artefact (chiar dacă testele au
+picat) - name: Upload Test Report
+if: always()
+uses: actions/upload-artifact@v7
+with:
+name: test-results
+path: target/surefire-reports/
